@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Heart Landing</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #1a0a1a 0%, #0a0a0a 100%); /* Depth ပိုရစေတဲ့ gradient */
+            color: #ff3366;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            perspective: 1000px; /* 3D perspective depth */
+        }
+
+        /* Terminal Layout */
+        .terminal-container {
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+            max-width: 600px;
+            position: absolute;
+            z-index: 10;
+            animation: fadeOutContainer 0.5s ease forwards;
+            animation-delay: 4.5s; 
+        }
+
+        .text-line {
+            display: block;
+            height: 30px;
+            margin-bottom: 10px;
+        }
+
+        .terminal-text {
+            font-size: 1.1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            border-right: 2px solid #ff3366;
+            display: inline-block;
+            width: 0;
+        }
+
+        #init-text {
+            animation: typing 2s steps(40) forwards, blink 0.75s step-end infinite;
+        }
+
+        #status-text {
+            animation: typing 2s steps(40) forwards, blink 0.75s step-end infinite;
+            animation-delay: 2.2s;
+        }
+
+        /* 3D Heart Container - Lying flat with perspective */
+        .heart-container {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            display: block; 
+            transform-style: preserve-3d;
+            transform: rotateX(50deg) rotateY(0deg) rotateZ(0deg); /* Tilt the whole heart scene */
+            animation: sceneEntrance 3s ease forwards 5s; /* Scene floats in */
+        }
+
+        /* Bokeh light effects on the background */
+        .heart-container::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background-image: radial-gradient(#ff3366 2px, transparent 2px);
+            background-size: 50px 50px;
+            opacity: 0.1;
+            transform: translateZ(-200px);
+        }
+
+        .floating-text {
+            position: absolute;
+            font-size: 10px; 
+            font-weight: bold;
+            color: #ffd1dc; /* Soft rose color for depth */
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.9); /* Pink glow with depth */
+            opacity: 0;
+            transform-style: preserve-3d;
+            animation: flyIn3D 3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Core inner heart glow */
+        .heart-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100px;
+            height: 100px;
+            background: #ff3366;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0;
+            transform: translate(-50%, -50%) translateZ(-50px);
+            animation: fadeIn 2s ease forwards 6s;
+            z-index: -1;
+        }
+
+        /* Animations */
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            from, to { border-color: transparent }
+            50% { border-color: #ff3366; }
+        }
+
+        @keyframes fadeOutContainer {
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        @keyframes sceneEntrance {
+            to { transform: rotateX(30deg) rotateY(10deg) rotateZ(0deg) translateZ(100px); }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 0.5; }
+        }
+
+        @keyframes flyIn3D {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) translateZ(500px) scale(0) rotateY(0deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) translateZ(0) scale(1) rotateY(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="terminal-container" id="terminal">
+        <div class="text-line">
+            <span class="terminal-text" id="init-text">[system] Initializing heart.PROTOCOL_v3.0...</span>
+        </div>
+        <div class="text-line">
+            <span class="terminal-text" id="status-text">[status] One encrypted package found for you.</span>
+        </div>
+    </div>
+
+    <div class="heart-container" id="heartContainer">
+        <div class="heart-glow"></div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const heartContainer = document.getElementById("heartContainer");
+
+            setTimeout(() => {
+                generateHeart();
+            }, 5000);
+
+            function generateHeart() {
+                const totalWords = 450; // Increased word count for a denser, more volumetric feel
+                
+                for (let i = 0; i < totalWords; i++) {
+                    const t = (i / totalWords) * 2 * Math.PI;
+                    
+                    // Standard Heart Curve Formula (to define the overall shape)
+                    const x = 16 * Math.pow(Math.sin(t), 3);
+                    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                    
+                    // Create volumetric spread by varying distance from center and depth
+                    const spreadX = 0.6 + Math.random() * 0.4;
+                    const spreadY = 0.6 + Math.random() * 0.4;
+                    const depthSpread = -100 + Math.random() * 200; // Random Z depth
+
+                    // Base positioning within the grid
+                    const posX = 300 + (x * spreadX * 15); 
+                    const posY = 260 - (y * spreadY * 15); 
+
+                    const textNode = document.createElement("div");
+                    textNode.classList.add("floating-text");
+                    textNode.innerText = "I love you";
+                    
+                    // Positioning with volumetric depth
+                    textNode.style.left = `${posX}px`;
+                    textNode.style.top = `${posY}px`;
+                    textNode.style.transform = `translate(-50%, -50%) translateZ(${depthSpread}px)`;
+                    
+                    // Slightly more pronounced delayed blooming
+                    const delay = Math.random() * 3; 
+                    textNode.style.animationDelay = `${delay}s`;
+
+                    heartContainer.appendChild(textNode);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
